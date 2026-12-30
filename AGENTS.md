@@ -31,16 +31,16 @@ If documents conflict, stop and report the conflict. Do not silently choose a di
 - GitHub for source control and agent coordination.
 - Select a multiplayer backend only after evaluating Quest/browser compatibility, free-tier limits, persistence, and server-authoritative requirements. Do not invent a backend decision.
 
-The Chromebook is the development computer. Prefer browser-based tools and GitHub workflows. Do not require Unity Editor or a local Linux environment. Do not assume Replit is available. OpenHands is currently treated as a GitHub repository-based service, not a local Chromebook runtime.
+The Chromebook is the development computer. Prefer browser-based tools and GitHub workflows. Do not require Unity Editor or a local Linux environment. Do not assume Replit is available. Kilo Code and OpenHands are not currently available in this project setup; do not assign work to them or depend on them unless the user later confirms access.
 
 ## Agent responsibilities
 - **Claude:** lead programmer and implementation coordinator when available.
 - **ChatGPT:** architecture, planning, design review, task breakdown, and coordination.
-- **Kilo Code:** implementation support, testing, and debugging within available free-tier limits.
+- **Kilo Code:** not currently available; do not assign tasks to it.
 - **CodeRabbit:** automated pull-request review; address relevant findings and explain any dismissed finding.
 - **Gemini:** technical research and documentation.
 - **GitHub Copilot:** optional coding assistance when available.
-- **OpenHands:** independent, bounded repository tasks when its GitHub integration is available.
+- **OpenHands:** not currently available; do not assign tasks to it.
 - **Google Antigravity:** future 3D asset work only when a compatible computer/runtime is available.
 
 Agents do not communicate automatically. Share decisions and task reports through GitHub issues, pull requests, and repository documents. Do not assume any agent has access until the user confirms its connection and permissions.
@@ -53,7 +53,7 @@ Agents do not communicate automatically. Share decisions and task reports throug
 5. Add or update tests and documentation where appropriate.
 6. Run available checks and report exact commands/results. If a check cannot run on the Chromebook or target headset, say so.
 7. Open a pull request with the task report below.
-8. Have a separate agent or CodeRabbit review it.
+8. Have Claude or CodeRabbit review it when available; otherwise request a review from ChatGPT and clearly label it as an AI review, not an independent test.
 9. The human director reviews, tests on Quest 3S when relevant, and approves the merge.
 10. Do not start dependent milestone work until the current milestone is verified.
 
