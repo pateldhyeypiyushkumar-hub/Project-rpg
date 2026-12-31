@@ -19,6 +19,6 @@ const player = createPlayerRig(app);
 enableDesktopLook(canvas, player.camera);
 
 app.once('frameend', () => {
-    document.getElementById('status').textContent = 'Drag to look around.';
+    document.getElementById('status').textContent = 'Drag or use arrow keys to look around.';
 });
 app.start();
