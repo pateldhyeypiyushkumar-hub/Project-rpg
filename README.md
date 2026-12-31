@@ -9,7 +9,7 @@ No movement, VR, combat or multiplayer yet.
     src/main.js         starts the app
     src/world/          environment and lighting
     src/player/         player rig (camera parented to a floor-level root)
-    src/input/          drag-to-look (future VR input goes here)
+    src/input/          desktop look controls (future VR input goes here)
     vendor/             PlayCanvas 2.24.4 (MIT), unmodified minified build
 
 There is no install or build step. The engine is committed so the site has no
@@ -30,9 +30,10 @@ Pages on a free GitHub plan needs a public repository. The published site is pub
 
 Open the Pages address in Chrome. No Linux needed. Check that:
 
-- The message at the bottom left changes to "Drag to look around."
+- The message at the bottom left changes to "Drag or use arrow keys to look around."
 - You see ground, pillars, an arch, blocks and shadows.
 - Dragging with the trackpad or touchscreen turns the view.
+- Tab to the scene and use the arrow keys to look around.
 - Resizing the window keeps the scene filling it.
 - The console (Ctrl+Shift+J) shows no red errors.
 

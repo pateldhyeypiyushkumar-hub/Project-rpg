@@ -18,4 +18,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Add Milestone 1 foundation"
+          # GITHUB_TOKEN pushes do not trigger a Pages build. If Pages already
+          # publishes this branch, rerun its Pages workflow from the Actions tab
+          # after this push to deploy the latest publishing-branch commit.
+          # Initial Pages setup after extraction still deploys the extracted tree.
           git push
