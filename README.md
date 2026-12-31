@@ -1,15 +1,17 @@
 # Project Ascension
 
-Milestone 1 (Foundation): a small PlayCanvas test environment that runs in a browser.
-No movement, VR, combat or multiplayer yet.
+A small PlayCanvas test environment that runs in a browser. Milestone 2 (VR player)
+is in progress: VR entry and movement exist but have not been tested on a headset.
+No combat or multiplayer yet.
 
 ## Layout
 
     index.html          page and load-error message
     src/main.js         starts the app
+    src/vr.js           VR entry, controller markers and movement
     src/world/          environment and lighting
     src/player/         player rig (camera parented to a floor-level root)
-    src/input/          drag-to-look (future VR input goes here)
+    src/input/          drag-to-look (desktop only)
     vendor/             PlayCanvas 2.24.4 (MIT), unmodified minified build
 
 There is no install or build step. The engine is committed so the site has no
@@ -41,4 +43,6 @@ JavaScript modules on `file://`. If you see a WebGL error, check `chrome://gpu`.
 
 ## Meta Quest 3S
 
-Not tested. WebXR is not implemented yet (milestone 2).
+Not tested on a headset. Open the site in the Quest browser and press **Enter VR**.
+The left stick moves and the right stick snap-turns by 30 degrees.
+There is no collision yet, so you can walk through objects.
