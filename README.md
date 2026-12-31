@@ -8,7 +8,8 @@ No combat or multiplayer yet.
 
     index.html          page and load-error message
     src/main.js         starts the app
-    src/vr.js           VR entry, controller markers and movement
+    src/vr.js           VR entry, hand markers and snap turning
+    src/gorilla.js      arm-powered movement and collision
     src/world/          environment and lighting
     src/player/         player rig (camera parented to a floor-level root)
     src/input/          drag-to-look (desktop only)
@@ -44,5 +45,6 @@ JavaScript modules on `file://`. If you see a WebGL error, check `chrome://gpu`.
 ## Meta Quest 3S
 
 Not tested on a headset. Open the site in the Quest browser and press **Enter VR**.
-The left stick moves and the right stick snap-turns by 30 degrees.
-There is no collision yet, so you can walk through objects.
+Push off the ground and objects with your hands to move (there is no thumbstick
+walking). The right stick snap-turns by 30 degrees. Speed, jumping and collision
+have only been checked in a simulator.
