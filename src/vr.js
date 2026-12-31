@@ -21,12 +21,16 @@ export function enableVR(app, player) {
 
     const desktop = { position: new pc.Vec3(), rotation: new pc.Quat() };
     button.addEventListener('click', () => {
+        // Ignore repeat clicks, so the saved desktop pose is not overwritten.
+        if (button.disabled) return;
+        button.disabled = true;
         desktop.position.copy(camera.getLocalPosition());
         desktop.rotation.copy(camera.getLocalRotation());
         // Floor-level session: the headset supplies the real eye height.
         camera.setLocalPosition(0, 0, 0);
         camera.camera.startXr(pc.XRTYPE_VR, pc.XRSPACE_LOCALFLOOR, {
             callback: (err) => {
+                button.disabled = false;
                 if (!err) return;
                 camera.setLocalPosition(desktop.position);
                 document.getElementById('status').textContent = 'VR did not start: ' + err.message;
@@ -37,7 +41,8 @@ export function enableVR(app, player) {
     app.xr.on('end', () => {
         camera.setLocalPosition(desktop.position);
         camera.setLocalRotation(desktop.rotation);
-        update();
+        // The engine clears the session just after this event.
+        queueMicrotask(update);
     });
 
     // Small blocks that show where the controllers are.
