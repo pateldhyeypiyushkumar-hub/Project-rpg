@@ -163,18 +163,11 @@ export function createEnvironment(app) {
     // Ground and the ringed plaza, centred ahead of the spawn point.
     add('plane', grass, [0, 0, 0], [110, 1, 110]);
     const disc = new pc.CylinderGeometry({ radius: 0.5, height: 1, capSegments: 72, heightSegments: 1 });
-    [[10.3, inlay], [10, stone], [7.2, violet], [7, inlay], [6.75, stone], [3.4, inlay], [3.1, violet], [2.6, stone]]
+    [[10.3, inlay], [10, stone], [7.2, violet], [7, inlay], [6.75, stone], [4.4, inlay], [4.1, violet], [3.6, stone]]
         .forEach(([radius, mat], i) => {
             const y = 0.01 + i * 0.006;
-            batch(disc, mat, [matrix([0, y / 2, -4.37], [radius * 2, y, radius * 2])]);
+            batch(disc, mat, [matrix([0, y / 2, -4], [radius * 2, y, radius * 2])]);
         });
-
-    // Low fountain in the centre.
-    add('cylinder', stone, [0, 0.25, -4], [2.4, 0.5, 2.4]);
-    add('cylinder', water, [0, 0.51, -4], [2.1, 0.04, 2.1], [0, 0, 0], decor);
-    add('cylinder', stone, [0, 0.9, -4], [0.35, 1, 0.35]);
-    add('cylinder', stone, [0, 1.4, -4], [1, 0.12, 1]);
-    add('sphere', water, [0, 1.65, -4], [0.35, 0.45, 0.35], [0, 0, 0], decor);
 
     // Tall arcade on the west side, with climbable ledges.
     const arcs = [];
@@ -282,12 +275,6 @@ export function createEnvironment(app) {
         }
         cluster(new pc.Vec3(x, 5 * size, z), 1.2 * size, 24, 1.3 * size);
     }
-    // Flowering shrubs along the edge.
-    for (let i = 0; i < 50; i++) {
-        const a = rand(0, 6.28);
-        const r = rand(11.8, 18);
-        cluster(new pc.Vec3(Math.cos(a) * r, 0.35, -4 + Math.sin(a) * r), 0.3, 7, 0.6);
-    }
     const taper = new pc.ConeGeometry({ baseRadius: 0.5, peakRadius: 0.32, height: 1, capSegments: 9 });
     batch(taper, bark, limbs);
     const card = new pc.PlaneGeometry({ widthSegments: 1, lengthSegments: 1 });
@@ -299,7 +286,7 @@ export function createEnvironment(app) {
     deep.update();
     batch(card, deep, shade.map((m) => new pc.Mat4().mul2(m, upright)));
 
-    // Grass tufts, small wild flowers and fallen petals.
+    // Grass tufts.
     const blades = canvasTexture(128, 128, (g) => {
         for (let i = 0; i < 38; i++) {
             const x = rand(14, 114);
@@ -318,7 +305,6 @@ export function createEnvironment(app) {
     tuft.cull = pc.CULLFACE_NONE;
     tuft.update();
     const tufts = [];
-    const fallen = [];
     for (let i = 0; i < 1100; i++) {
         const a = rand(0, 6.28);
         const r = rand(10.5, 19);
@@ -329,12 +315,7 @@ export function createEnvironment(app) {
         const turn = rand(0, 180);
         for (const extra of [0, 90]) tufts.push(matrix([x, h / 2, z], [h * 1.4, 1, h], [90, turn + extra, 0]));
     }
-    for (let i = 0; i < 260; i++) {
-        const w = rand(0.15, 0.35);
-        fallen.push(matrix([rand(-14, 14), 0.06, rand(-17, 10)], [w, 1, w], [0, rand(0, 360), 0]));
-    }
     batch(card, tuft, tufts);
-    batch(card, blossom, fallen);
 
     // Rocks.
     const rocks = [];
@@ -359,19 +340,9 @@ export function createEnvironment(app) {
             rings.push(matrix([-11, y, z], [w, 0.12, w]));
         }
     }
-    const rim = [];
-    const streams = [];
-    for (let k = 0; k < 32; k++) {
-        const a = (k / 32) * 6.283;
-        rim.push(matrix([Math.cos(a) * 1.18, 0.54, -4 + Math.sin(a) * 1.18], [0.2, 0.12, 0.19], [0, -a * pc.math.RAD_TO_DEG, 0]));
-        if (k % 4) continue;
-        streams.push(matrix([Math.cos(a) * 0.52, 0.95, -4 + Math.sin(a) * 0.52], [0.04, 0.9, 0.04]));
-    }
     const round = new pc.CylinderGeometry({ radius: 0.5, height: 1, capSegments: 8, heightSegments: 1 });
     batch(round, stone, flutes);
     batch(new pc.CylinderGeometry({ radius: 0.5, height: 1, capSegments: 24, heightSegments: 1 }), inlay, rings);
-    batch(archPiece, stone, rim);
-    batch(round, water, streams);
 
     // Pond.
     add('cylinder', inlay, [8, 0.03, 8], [6.4, 0.06, 5], [0, 0, 0], decor);
@@ -437,12 +408,130 @@ export function createEnvironment(app) {
     batch(crag, material('#bdb8e6', { glow: 0.3 }), far);
     batch(crag, snow, caps);
 
-    // Floating islands.
-    for (const [x, y, z, w] of [[-20, 15, -42, 7], [24, 19, -44, 5], [40, 14, 10, 6]]) {
-        add('cylinder', moss, [x, y, z], [w, 0.5, w], [0, 0, 0], decor);
-        add('cone', farRock, [x, y - w * 0.4, z], [w, w * 0.75, w], [180, 0, 0], decor);
-        add('sphere', roof, [x, y + 1.1, z], [w * 0.4, w * 0.28, w * 0.4], [0, 0, 0], decor);
+    // Three-tier fountain with moving water.
+    const flow = canvasTexture(64, 256, (g, w, h) => {
+        g.fillStyle = '#6fd0ee';
+        g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 150; i++) {
+            g.fillStyle = i % 3 ? 'rgba(255,255,255,0.75)' : 'rgba(60,160,220,0.6)';
+            g.fillRect(rand(0, w), rand(0, h), rand(2, 5), rand(10, 34));
+        }
+    }, true);
+    const moving = (tiling) => {
+        const m = material('#7fd8f2', { glow: 0.2 });
+        m.emissive = pc.Color.WHITE;
+        m.emissiveMap = m.diffuseMap = flow;
+        m.emissiveIntensity = 0.45;
+        m.emissiveMapTiling = m.diffuseMapTiling = new pc.Vec2(...tiling);
+        m.update();
+        return m;
+    };
+    const falling = moving([1, 2]);
+    const pool = moving([5, 2]);
+    let time = 0;
+    app.on('update', (dt) => {
+        time = (time + dt) % 1000;
+        falling.emissiveMapOffset = falling.diffuseMapOffset = new pc.Vec2(0, (time * 1.4) % 1);
+        pool.emissiveMapOffset = pool.diffuseMapOffset = new pc.Vec2((Math.sin(time * 0.5) * 0.1), (time * 0.12) % 1);
+        falling.update();
+        pool.update();
+    });
+
+    // Solid parts (also the collision shapes).
+    add('cylinder', stone, [0, 0.3, -4], [6, 0.6, 6]);
+    add('cylinder', stone, [0, 1.2, -4], [1.1, 1.4, 1.1]);
+    add('cylinder', stone, [0, 1.98, -4], [3, 0.24, 3]);
+    add('cylinder', stone, [0, 2.6, -4], [0.55, 1.1, 0.55]);
+    add('cylinder', stone, [0, 3.2, -4], [1.5, 0.18, 1.5]);
+    for (const [y, w] of [[0.615, 5.5], [2.115, 2.7], [3.3, 1.3]]) {
+        add('cylinder', pool, [0, y, -4], [w, 0.02, w], [0, 0, 0], decor);
     }
+    add('cylinder', inlay, [0, 3.55, -4], [0.22, 0.5, 0.22], [0, 0, 0], decor);
+    add('sphere', lamp, [0, 3.95, -4], [0.4, 0.5, 0.4], [0, 0, 0], decor);
+
+    const around = (count, radius, y, size, mat, type = 'box') => {
+        for (let k = 0; k < count; k++) {
+            const a = (k / count) * 6.283;
+            add(type, mat, [Math.cos(a) * radius, y, -4 + Math.sin(a) * radius], size,
+                [0, -a * pc.math.RAD_TO_DEG, 0], decor);
+        }
+    };
+    around(48, 2.92, 0.67, [0.24, 0.16, 0.34], stone);          // basin rim
+    around(16, 3.02, 0.32, [0.14, 0.5, 0.34], violet);          // carved panels
+    around(16, 3.1, 0.32, [0.06, 0.2, 0.2], inlay);
+    around(12, 0.56, 1.2, [0.14, 1.4, 0.14], violet, 'cylinder'); // pedestal flutes
+    around(24, 1.48, 2.14, [0.14, 0.12, 0.3], inlay);
+    around(16, 0.74, 3.33, [0.1, 0.1, 0.2], inlay);
+
+    // Arcing jets and falling sheets, built as thin tubes.
+    const jets = (count, from, to, startY, endY, lift, width) => {
+        const geo = new pc.Geometry();
+        geo.positions = [];
+        geo.normals = [];
+        geo.uvs = [];
+        geo.indices = [];
+        const steps = 12;
+        const sides = 5;
+        for (let k = 0; k < count; k++) {
+            const a = ((k + 0.5) / count) * 6.283;
+            const base = geo.positions.length / 3;
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const r = from + (to - from) * t;
+                const y = startY + (endY - startY) * t + Math.sin(t * Math.PI) * lift;
+                for (let j = 0; j <= sides; j++) {
+                    const b = (j / sides) * 6.283;
+                    const nx = -Math.sin(a) * Math.cos(b);
+                    const nz = Math.cos(a) * Math.cos(b);
+                    const ny = Math.sin(b);
+                    geo.positions.push(Math.cos(a) * r + nx * width, y + ny * width, -4 + Math.sin(a) * r + nz * width);
+                    geo.normals.push(nx, ny, nz);
+                    geo.uvs.push(j / sides, 1 - t);
+                }
+            }
+            for (let i = 0; i < steps; i++) {
+                for (let j = 0; j < sides; j++) {
+                    const q = base + i * (sides + 1) + j;
+                    geo.indices.push(q, q + 1, q + sides + 1, q + 1, q + sides + 2, q + sides + 1);
+                }
+            }
+        }
+        const e = new pc.Entity();
+        e.addComponent('render', {
+            meshInstances: [new pc.MeshInstance(pc.Mesh.fromGeometry(device, geo), falling)],
+            castShadows: false, receiveShadows: false
+        });
+        decor.addChild(e);
+    };
+    jets(8, 0.2, 1.1, 3.4, 2.15, 0.6, 0.045);
+    jets(16, 0.72, 1.25, 3.2, 2.12, 0.1, 0.035);
+    jets(24, 1.46, 2.2, 1.98, 0.62, 0.25, 0.04);
+    jets(12, 2.75, 1.9, 0.7, 0.62, 1.1, 0.035);
+
+    // Floating spawn island above the fountain. Its top is at y = 7.
+    add('cylinder', stone, [0, 6.75, -4], [6, 0.5, 6]);
+    add('cylinder', moss, [0, 7.005, -4], [5.6, 0.01, 5.6], [0, 0, 0], decor);
+    add('cylinder', inlay, [0, 7.012, -4], [2.6, 0.01, 2.6], [0, 0, 0], decor);
+    add('cylinder', stone, [0, 7.019, -4], [2.3, 0.01, 2.3], [0, 0, 0], decor);
+    around(36, 2.95, 6.9, [0.2, 0.22, 0.46], violet);
+
+    // Boundary walls, just outside the movement limit.
+    const EDGE = 19.5;
+    for (const side of [-1, 1]) {
+        add('box', stone, [side * EDGE, 0.8, 0], [0.4, 1.6, 2 * EDGE]);
+        add('box', stone, [0, 0.8, side * EDGE], [2 * EDGE, 1.6, 0.4]);
+        add('box', violet, [side * EDGE, 1.68, 0], [0.6, 0.16, 2 * EDGE], [0, 0, 0], decor);
+        add('box', violet, [0, 1.68, side * EDGE], [2 * EDGE, 0.16, 0.6], [0, 0, 0], decor);
+    }
+    for (let v = -EDGE; v <= EDGE; v += EDGE / 4) {
+        for (const [x, z] of [[v, -EDGE], [v, EDGE], [-EDGE, v], [EDGE, v]]) {
+            add('box', stone, [x, 1.1, z], [0.8, 2.2, 0.8], [0, 0, 0], decor);
+            add('sphere', lamp, [x, 2.4, z], [0.3, 0.38, 0.3], [0, 0, 0], decor);
+        }
+    }
+
+    // Island underside: a rocky point, clear of the fountain below.
+    batch(crag, violet, [matrix([0, 5.35, -4], [5.8, 2.3, 5.8], [180, 0, 0])]);
 
     // Draw plain shapes in one call per material. Solid entities stay in place
     // (hidden), so collision reads them exactly as before.
