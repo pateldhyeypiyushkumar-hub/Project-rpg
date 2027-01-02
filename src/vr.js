@@ -1,12 +1,12 @@
-// WebXR entry and comfort-first movement (milestone 2). Not yet tested on a headset.
+// WebXR entry and gorilla-style movement (milestone 2). Not yet tested on a headset.
 import * as pc from '../vendor/playcanvas.min.mjs';
+import { createGorilla } from './gorilla.js';
 
-const SPEED = 2;        // metres per second
-const DEADZONE = 0.2;
 const SNAP_DEGREES = 30;
 
 export function enableVR(app, player) {
     const { root, camera } = player;
+    const gorilla = createGorilla(app, player);
     const button = document.createElement('button');
     button.textContent = 'Enter VR';
     button.hidden = true;
@@ -41,63 +41,54 @@ export function enableVR(app, player) {
     app.xr.on('end', () => {
         camera.setLocalPosition(desktop.position);
         camera.setLocalRotation(desktop.rotation);
+        gorilla.reset();
         // The engine clears the session just after this event.
         queueMicrotask(update);
     });
 
-    // Small blocks that show where the controllers are.
+    // Balls that show where your hands are.
+    const markers = new Map();
     app.xr.input.on('add', (source) => {
-        const marker = new pc.Entity('controller');
-        marker.addComponent('render', { type: 'box' });
-        marker.setLocalScale(0.05, 0.05, 0.12);
+        const marker = new pc.Entity('hand');
+        marker.addComponent('render', { type: 'sphere' });
+        marker.setLocalScale(0.14, 0.14, 0.14);
+        marker.enabled = false;
         app.root.addChild(marker);
-        const follow = () => {
-            marker.enabled = !!source.grip;
-            if (!source.grip) return;
-            marker.setPosition(source.getPosition());
-            marker.setRotation(source.getRotation());
-        };
-        app.on('update', follow);
+        markers.set(source, marker);
         source.once('remove', () => {
-            app.off('update', follow);
+            markers.delete(source);
             marker.destroy();
         });
     });
 
     let canSnap = true;
-    const forward = new pc.Vec3();
-    const step = new pc.Vec3();
 
     app.on('update', (dt) => {
         if (!app.xr.active) return;
         for (const source of app.xr.input.inputSources) {
             const axes = source.gamepad?.axes;
-            if (!axes || axes.length < 4) continue;
+            if (source.handedness !== 'right' || !axes || axes.length < 4) continue;
             const x = axes[2];
-            const y = axes[3];
-
-            if (source.handedness === 'left' && Math.hypot(x, y) > DEADZONE) {
-                // Move where the head faces, flattened to the ground.
-                forward.copy(camera.forward);
-                forward.y = 0;
-                forward.normalize();
-                step.set(-forward.z * x - forward.x * y, 0, forward.x * x - forward.z * y);
-                step.mulScalar(SPEED * Math.min(dt, 0.05));
-                root.translate(step);
+            if (canSnap && Math.abs(x) > 0.7) {
+                // Turn around the head, not the rig origin.
+                const degrees = -Math.sign(x) * SNAP_DEGREES;
+                const before = camera.getPosition().clone();
+                root.rotate(0, degrees, 0);
+                const after = camera.getPosition();
+                root.translate(before.x - after.x, 0, before.z - after.z);
+                gorilla.turned(degrees);
+                gorilla.release();
+                canSnap = false;
+            } else if (Math.abs(x) < 0.3) {
+                canSnap = true;
             }
+        }
 
-            if (source.handedness === 'right') {
-                if (canSnap && Math.abs(x) > 0.7) {
-                    // Turn around the head, not the rig origin.
-                    const before = camera.getPosition().clone();
-                    root.rotate(0, -Math.sign(x) * SNAP_DEGREES, 0);
-                    const after = camera.getPosition();
-                    root.translate(before.x - after.x, 0, before.z - after.z);
-                    canSnap = false;
-                } else if (Math.abs(x) < 0.3) {
-                    canSnap = true;
-                }
-            }
+        gorilla.update(dt);
+
+        for (const [source, marker] of markers) {
+            marker.enabled = !!source.grip;
+            if (source.grip) marker.setPosition(gorilla.handMarker(source));
         }
     });
 }

@@ -76,6 +76,10 @@ Potential future elements (not all confirmed):
 
 Prototype scope is one basic weapon, one special ability, one monster, damage/health behavior, and a clear enemy-defeat/reward result. Controller mappings and comfort options must be tested on Quest 3S before being treated as final.
 
+### Movement (approved by the director)
+Gorilla-style arm movement only: players push off surfaces with their hands.
+No thumbstick walking. Snap turning remains for turning in place.
+
 ## 7. World and content
 Long-term world content may include:
 - Multiple maps and arenas.
