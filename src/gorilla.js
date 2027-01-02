@@ -9,7 +9,7 @@ const MAX_SPEED = 6;       // metres per second
 const RELEASE = 0.03;      // hand lifts this far off a surface to let go
 const MAX_REACH = 1;       // let go if the real hand gets this far from its anchor
 const EDGE = 19;           // stay on the 40 m ground
-const SPAWN = new pc.Vec3(0, 0, 3);
+const SPAWN = new pc.Vec3(0, 7, -5.5);   // floating island above the fountain
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
