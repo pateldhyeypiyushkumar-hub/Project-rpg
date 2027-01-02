@@ -7,7 +7,7 @@ const DESKTOP_EYE_HEIGHT = 1.6;
 // desktop eye height below must be reset to zero for a floor-level XR session.
 export function createPlayerRig(app) {
     const root = new pc.Entity('player-rig');
-    root.setLocalPosition(0, 0, 3);
+    root.setLocalPosition(0, 7, -5.5); // on the floating spawn island
 
     const camera = new pc.Entity('camera');
     camera.addComponent('camera', {
